@@ -1,0 +1,1033 @@
+<title>SucculentCare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ── 主題色彩 tokens ── */
+:root {
+  --bg:        #f2f5f0;
+  --surface:   #ffffff;
+  --surface2:  #f8faf7;
+  --border:    #dde8da;
+  --fg:        #1a2a18;
+  --fg2:       #4a6648;
+  --fg3:       #8aaa88;
+  --accent:    #3a8a42;
+  --accent-lt: #e4f4e5;
+  --accent-dk: #2a6a32;
+  --warn:      #e07820;
+  --warn-lt:   #fff3e0;
+  --danger:    #d44040;
+  --danger-lt: #fdeaea;
+  --water:     #3a7ab8;
+  --water-lt:  #e0eef8;
+  --good:      #3aaa52;
+  --ok:        #90aa30;
+  --dry:       #e07820;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.07);
+  --shadow:    0 2px 12px rgba(0,0,0,.09);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,.12);
+  --r:         16px;
+  --r-sm:      10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #0e150d;
+    --surface:   #172016;
+    --surface2:  #1f2a1e;
+    --border:    #2a3a28;
+    --fg:        #d8ead6;
+    --fg2:       #8aaa88;
+    --fg3:       #4a6648;
+    --accent:    #58c060;
+    --accent-lt: #0f2010;
+    --accent-dk: #80e088;
+    --warn:      #f0a040;
+    --warn-lt:   #2a1800;
+    --danger:    #e06060;
+    --danger-lt: #2a0808;
+    --water:     #5a9ad8;
+    --water-lt:  #081828;
+    --good:      #58d870;
+    --ok:        #b8d840;
+    --dry:       #f0a040;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
+    --shadow:    0 2px 12px rgba(0,0,0,.35);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:        #0e150d;
+  --surface:   #172016;
+  --surface2:  #1f2a1e;
+  --border:    #2a3a28;
+  --fg:        #d8ead6;
+  --fg2:       #8aaa88;
+  --fg3:       #4a6648;
+  --accent:    #58c060;
+  --accent-lt: #0f2010;
+  --accent-dk: #80e088;
+  --warn:      #f0a040;
+  --warn-lt:   #2a1800;
+  --danger:    #e06060;
+  --danger-lt: #2a0808;
+  --water:     #5a9ad8;
+  --water-lt:  #081828;
+  --good:      #58d870;
+  --ok:        #b8d840;
+  --dry:       #f0a040;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
+  --shadow:    0 2px 12px rgba(0,0,0,.35);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+
+/* ── 基礎 reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App shell ── */
+.app-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+.app-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-logo {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.app-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.app-bar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* connection dot */
+.conn-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--fg3);
+  transition: background .3s;
+}
+.conn-dot.online  { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.conn-dot.offline { background: var(--danger); }
+.conn-dot.syncing { background: var(--warn); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--fg2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  transition: background .15s;
+}
+.icon-btn:hover { background: var(--accent-lt); color: var(--accent); }
+
+/* ── Main scroll area ── */
+main {
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 0;
+}
+.card-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+.card-body { padding: 16px 18px 20px; }
+
+/* ── Moisture gauge card ── */
+.gauge-card .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+}
+.gauge-wrap { position: relative; width: 200px; height: 200px; }
+.gauge-wrap svg { transform: rotate(-90deg); }
+.gauge-bg   { fill: none; stroke: var(--border); stroke-width: 14; }
+.gauge-fill {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1), stroke .4s;
+}
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.gauge-pct {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.gauge-unit { font-size: 18px; font-weight: 400; color: var(--fg3); }
+.gauge-status {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+.status-good   { background: var(--accent-lt); color: var(--accent); }
+.status-ok     { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.status-dry    { background: var(--warn-lt);   color: var(--warn); }
+.status-watering { background: var(--water-lt); color: var(--water); }
+
+/* ── Stats row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-icon { font-size: 20px; line-height: 1; }
+.stat-val {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.stat-label { font-size: 10.5px; color: var(--fg3); line-height: 1.3; }
+
+/* ── Chart card ── */
+.chart-card .card-body { padding-bottom: 16px; }
+.chart-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface2);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.chart-tab {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 0;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  font-family: inherit;
+}
+.chart-tab.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.chart-container { position: relative; height: 160px; }
+
+/* ── Water history list ── */
+.history-list { display: flex; flex-direction: column; gap: 1px; }
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.history-item:last-child { border-bottom: none; }
+.history-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--water);
+  flex-shrink: 0;
+}
+.history-time { font-size: 12px; color: var(--fg3); min-width: 90px; }
+.history-dur  { font-size: 13px; font-weight: 500; color: var(--fg); }
+.history-vol  { margin-left: auto; font-size: 12px; color: var(--fg2); }
+
+/* ── Control card ── */
+.control-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.water-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: var(--water);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background .15s, transform .1s, opacity .15s;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--water) 40%, transparent);
+}
+.water-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--water) 85%, black); }
+.water-btn:active:not(:disabled) { transform: scale(.98); }
+.water-btn:disabled { opacity: .5; cursor: not-allowed; }
+.water-btn.watering {
+  background: var(--accent);
+  animation: pulse-green 1.5s infinite;
+}
+@keyframes pulse-green {
+  0%,100% { box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent); }
+  50%      { box-shadow: 0 2px 20px color-mix(in srgb, var(--accent) 60%, transparent); }
+}
+
+/* threshold slider */
+.threshold-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.threshold-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.threshold-label { font-size: 13px; color: var(--fg2); font-weight: 500; }
+.threshold-val   { font-size: 13px; font-weight: 700; color: var(--accent); }
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+/* ── Settings panel (bottom sheet) ── */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: all; }
+.sheet {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  max-width: 480px;
+  margin: 0 auto;
+  z-index: 201;
+  transform: translateY(100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 -4px 32px rgba(0,0,0,.2);
+}
+.sheet.open { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 14px auto 20px;
+}
+.sheet-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-name  { font-size: 14px; color: var(--fg); font-weight: 500; }
+.setting-desc  { font-size: 12px; color: var(--fg3); margin-top: 2px; }
+/* toggle switch */
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--border);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+  border: none;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 18px; height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: left .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle.on::after { left: 23px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s;
+  opacity: 0;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── Last sync footer ── */
+.sync-footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg3);
+  padding: 4px 0 8px;
+}
+
+/* ── Demo banner ── */
+.demo-banner {
+  background: var(--warn-lt);
+  border: 1px solid var(--warn);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--warn);
+}
+.demo-banner strong { font-weight: 700; }
+</style>
+
+<!-- ── App Bar ── -->
+<div class="app-bar">
+  <div class="app-bar-title">
+    <div class="app-logo">🌵</div>
+    <span class="app-name">SucculentCare</span>
+  </div>
+  <div class="app-bar-actions">
+    <div class="conn-dot online" id="connDot" title="連線狀態"></div>
+    <button class="icon-btn" id="settingsBtn" title="設定">⚙</button>
+  </div>
+</div>
+
+<!-- ── Main content ── -->
+<main>
+
+  <!-- Demo banner -->
+  <div class="demo-banner" id="demoBanner">
+    <span>📡</span>
+    <span><strong>展示模式</strong> — 顯示模擬資料。連接後端後自動切換為即時資料。</span>
+  </div>
+
+  <!-- Moisture Gauge -->
+  <div class="card gauge-card">
+    <div class="card-header">
+      <span class="card-label">土壤濕度</span>
+      <span style="font-size:12px;color:var(--fg3)" id="lastUpdated">剛剛更新</span>
+    </div>
+    <div class="card-body">
+      <div class="gauge-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle class="gauge-bg"   cx="100" cy="100" r="82"/>
+          <circle class="gauge-fill" cx="100" cy="100" r="82" id="gaugeFill"
+            stroke-dasharray="515" stroke-dashoffset="515"/>
+        </svg>
+        <div class="gauge-center">
+          <div>
+            <span class="gauge-pct" id="gaugePct">--</span><span class="gauge-unit">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-status" id="gaugeStatus">讀取中…</div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">💧</div>
+      <div class="stat-val" id="statLastWater">--</div>
+      <div class="stat-label">上次澆水</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🪣</div>
+      <div class="stat-val" id="statTank">--</div>
+      <div class="stat-label">水箱狀態</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔋</div>
+      <div class="stat-val" id="statBattery">--</div>
+      <div class="stat-label">電池電壓</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card chart-card">
+    <div class="card-header">
+      <span class="card-label">歷史紀錄</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-tabs">
+        <button class="chart-tab active" data-range="24">24 小時</button>
+        <button class="chart-tab" data-range="72">3 天</button>
+        <button class="chart-tab" data-range="168">7 天</button>
+      </div>
+      <div class="chart-container">
+        <canvas id="moistureChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Watering History -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-label">澆水記錄</span>
+    </div>
+    <div class="card-body" style="padding-top:12px">
+      <div class="history-list" id="historyList">
+        <div style="text-align:center;padding:16px;color:var(--fg3);font-size:13px">載入中…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control -->
+  <div class="card control-card">
+    <div class="card-header">
+      <span class="card-label">手動控制</span>
+    </div>
+    <div class="card-body">
+      <button class="water-btn" id="waterBtn">
+        <span>💧</span>
+        <span id="waterBtnText">手動澆水</span>
+      </button>
+      <div class="threshold-row">
+        <div class="threshold-label-row">
+          <span class="threshold-label">澆水閾值（低於此值自動澆）</span>
+          <span class="threshold-val" id="thresholdVal">30%</span>
+        </div>
+        <input type="range" id="thresholdSlider" min="10" max="60" value="30">
+      </div>
+    </div>
+  </div>
+
+  <div class="sync-footer" id="syncFooter">最後同步：讀取中…</div>
+</main>
+
+<!-- ── Settings Sheet ── -->
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">設定</div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-name">深色模式</div>
+      <div class="setting-desc">切換 App 配色主題</div>
+    </div>
+    <button class="toggle" id="darkToggle"></button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-name">自動重新整理</div>
+      <div class="setting-desc">每 30 秒自動更新資料</div>
+    </div>
+    <button class="toggle on" id="autoRefreshToggle"></button>
+  </div>
+  <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
+    <div>
+      <div class="setting-name">後端 API 網址</div>
+      <div class="setting-desc">填入 Render.com 部署的網址</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="apiUrlInput" type="url" placeholder="https://your-app.onrender.com"
+        style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);font-size:12px;font-family:monospace;outline:none;min-width:0">
+      <button class="icon-btn" id="saveApiBtn" style="flex-shrink:0;background:var(--accent);color:white;border-color:var(--accent)">✓</button>
+    </div>
+    <div id="apiUrlDisplay" style="font-size:11px;color:var(--fg3);font-family:monospace">展示模式（未設定）</div>
+  </div>
+  <div class="setting-row" id="installRow" hidden>
+    <div>
+      <div class="setting-name">安裝到主畫面</div>
+      <div class="setting-desc">像 App 一樣從主畫面開啟</div>
+    </div>
+    <button class="icon-btn" id="installBtn">📲</button>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// 設定區 — 修改這裡來連接你的後端
+// ════════════════════════════════════════════
+let API_URL = localStorage.getItem('api_url') || ''; // e.g. https://your-app.onrender.com
+let DEMO_MODE = !API_URL;
+let THRESHOLD = parseInt(localStorage.getItem('threshold') || '30');
+let AUTO_REFRESH = localStorage.getItem('auto_refresh') !== 'false';
+let isDark = localStorage.getItem('theme') === 'dark' ||
+  (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+// ════════════════════════════════════════════
+// 展示用假資料產生器
+// ════════════════════════════════════════════
+function generateMockData(hoursBack) {
+  const now = Date.now();
+  const points = [];
+  let moisture = 65;
+  for (let i = hoursBack; i >= 0; i--) {
+    // 每小時自然蒸發
+    moisture -= (Math.random() * 1.5 + 0.5);
+    // 澆水事件
+    if (moisture < 28 + Math.random() * 5) {
+      moisture = 62 + Math.random() * 10;
+    }
+    moisture = Math.max(10, Math.min(95, moisture + (Math.random() - 0.5) * 2));
+    points.push({
+      ts: now - i * 3600 * 1000,
+      moisture: Math.round(moisture),
+      pump: moisture > 60 && i % 12 < 1
+    });
+  }
+  return points;
+}
+
+function getMockStatus() {
+  const pts = generateMockData(0);
+  const m = pts[pts.length - 1].moisture;
+  return {
+    moisture: m,
+    pump_on: false,
+    tank_ok: true,
+    battery_v: (3.8 + Math.random() * 0.3).toFixed(2),
+    last_watered_ago: Math.floor(Math.random() * 300 + 60),  // seconds ago
+    threshold: THRESHOLD
+  };
+}
+
+function getMockHistory() {
+  const pts = generateMockData(72);
+  const events = [];
+  let lastWater = null;
+  for (const p of pts) {
+    if (p.moisture > 60 && lastWater && (p.ts - lastWater.ts) > 3600000) {
+      events.unshift({ ts: p.ts, duration_s: 5 + Math.floor(Math.random()*10), ml: 20 + Math.floor(Math.random()*30) });
+      lastWater = p;
+    }
+    if (!lastWater) lastWater = p;
+  }
+  return events.slice(0, 6);
+}
+
+// ════════════════════════════════════════════
+// API 呼叫（真實或展示模式）
+// ════════════════════════════════════════════
+async function fetchStatus() {
+  if (DEMO_MODE) return getMockStatus();
+  const r = await fetch(`${API_URL}/api/status`);
+  if (!r.ok) throw new Error('API error');
+  return r.json();
+}
+
+async function fetchHistory(hours = 24) {
+  if (DEMO_MODE) {
+    const pts = generateMockData(hours);
+    return pts.map(p => ({ ts: p.ts / 1000, moisture: p.moisture }));
+  }
+  const r = await fetch(`${API_URL}/api/history?hours=${hours}`);
+  if (!r.ok) throw new Error('API error');
+  return r.json();
+}
+
+async function fetchWaterEvents() {
+  if (DEMO_MODE) return getMockHistory();
+  const r = await fetch(`${API_URL}/api/water-events`);
+  if (!r.ok) throw new Error('API error');
+  return r.json();
+}
+
+async function postWater() {
+  if (DEMO_MODE) {
+    await new Promise(r => setTimeout(r, 1200));
+    return { ok: true };
+  }
+  const r = await fetch(`${API_URL}/api/water`, { method: 'POST' });
+  return r.json();
+}
+
+// ════════════════════════════════════════════
+// UI 更新函式
+// ════════════════════════════════════════════
+const CIRCUMFERENCE = 2 * Math.PI * 82; // r=82
+
+function setMoisture(pct) {
+  const fill   = document.getElementById('gaugeFill');
+  const pctEl  = document.getElementById('gaugePct');
+  const statEl = document.getElementById('gaugeStatus');
+
+  pctEl.textContent = pct;
+  const offset = CIRCUMFERENCE * (1 - pct / 100);
+  fill.style.strokeDashoffset = offset;
+
+  let color, label, cls;
+  if (pct >= 55)      { color = 'var(--good)';   label = '濕潤 Good';   cls = 'status-good'; }
+  else if (pct >= 35) { color = 'var(--ok)';     label = '適中 OK';     cls = 'status-ok'; }
+  else if (pct >= 20) { color = 'var(--dry)';    label = '偏乾 Dry';    cls = 'status-dry'; }
+  else                { color = 'var(--danger)';  label = '乾燥！';      cls = 'status-dry'; }
+
+  fill.style.stroke = color;
+  statEl.className = `gauge-status ${cls}`;
+  statEl.textContent = label;
+}
+
+function setStats(data) {
+  // Last watered
+  const ago = data.last_watered_ago;
+  let agoStr;
+  if (ago < 60)         agoStr = `${ago}秒前`;
+  else if (ago < 3600)  agoStr = `${Math.floor(ago/60)}分前`;
+  else if (ago < 86400) agoStr = `${Math.floor(ago/3600)}小時前`;
+  else                  agoStr = `${Math.floor(ago/86400)}天前`;
+  document.getElementById('statLastWater').textContent = agoStr;
+
+  document.getElementById('statTank').textContent = data.tank_ok ? '正常' : '補水！';
+  document.getElementById('statBattery').textContent = `${data.battery_v}V`;
+
+  // conn dot
+  document.getElementById('connDot').className = 'conn-dot online';
+}
+
+// ════════════════════════════════════════════
+// Chart.js 圖表
+// ════════════════════════════════════════════
+let chart;
+
+function initChart(labels, data) {
+  const ctx = document.getElementById('moistureChart').getContext('2d');
+  const style = getComputedStyle(document.documentElement);
+  const accent = style.getPropertyValue('--accent').trim();
+  const border = style.getPropertyValue('--border').trim();
+  const fg3    = style.getPropertyValue('--fg3').trim();
+
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '土壤濕度',
+        data,
+        borderColor: accent,
+        backgroundColor: `color-mix(in srgb, ${accent} 12%, transparent)`,
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+        pointHitRadius: 10
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 600 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw}%`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: border },
+          ticks: { color: fg3, maxTicksLimit: 6, font: { size: 10 } }
+        },
+        y: {
+          min: 0, max: 100,
+          grid: { color: border },
+          ticks: {
+            color: fg3,
+            font: { size: 10 },
+            callback: v => v + '%'
+          }
+        }
+      }
+    }
+  });
+}
+
+async function loadChart(hours) {
+  const data = await fetchHistory(hours);
+  const labels = data.map(d => {
+    const dt = new Date(d.ts * 1000);
+    if (hours <= 24) return dt.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    return (dt.getMonth()+1) + '/' + dt.getDate() + ' ' + dt.getHours() + 'h';
+  });
+  const vals = data.map(d => d.moisture);
+  initChart(labels, vals);
+}
+
+// ════════════════════════════════════════════
+// Watering history list
+// ════════════════════════════════════════════
+async function loadHistory() {
+  const events = await fetchWaterEvents();
+  const list = document.getElementById('historyList');
+  if (!events.length) {
+    list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--fg3);font-size:13px">尚無澆水紀錄</div>';
+    return;
+  }
+  list.innerHTML = events.map(e => {
+    const dt = new Date(e.ts * 1000);
+    const timeStr = dt.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `<div class="history-item">
+      <div class="history-dot"></div>
+      <span class="history-time">${timeStr}</span>
+      <span class="history-dur">澆水 ${e.duration_s}秒</span>
+      <span class="history-vol">≈${e.ml} mL</span>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// 主更新流程
+// ════════════════════════════════════════════
+let refreshTimer;
+
+async function refresh() {
+  try {
+    document.getElementById('connDot').className = 'conn-dot syncing';
+    const status = await fetchStatus();
+    setMoisture(status.moisture);
+    setStats(status);
+    document.getElementById('lastUpdated').textContent = '剛剛更新';
+    document.getElementById('syncFooter').textContent =
+      `最後同步：${new Date().toLocaleTimeString('zh-TW')}`;
+  } catch (e) {
+    document.getElementById('connDot').className = 'conn-dot offline';
+    showToast('⚠ 無法連線到後端');
+  }
+}
+
+function startAutoRefresh() {
+  clearInterval(refreshTimer);
+  if (AUTO_REFRESH) {
+    refreshTimer = setInterval(refresh, 30000);
+  }
+}
+
+// ════════════════════════════════════════════
+// Toast
+// ════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, duration = 2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// ════════════════════════════════════════════
+// 事件綁定
+// ════════════════════════════════════════════
+
+// Water button
+let watering = false;
+document.getElementById('waterBtn').addEventListener('click', async () => {
+  if (watering) return;
+  watering = true;
+  const btn  = document.getElementById('waterBtn');
+  const text = document.getElementById('waterBtnText');
+  btn.classList.add('watering');
+  btn.disabled = true;
+  text.textContent = '澆水中…';
+  try {
+    await postWater();
+    showToast('✅ 澆水完成！');
+    await refresh();
+    await loadHistory();
+  } catch {
+    showToast('⚠ 澆水失敗，請重試');
+  }
+  btn.classList.remove('watering');
+  btn.disabled = false;
+  text.textContent = '手動澆水';
+  watering = false;
+});
+
+// Threshold slider
+const slider = document.getElementById('thresholdSlider');
+slider.value = THRESHOLD;
+document.getElementById('thresholdVal').textContent = THRESHOLD + '%';
+slider.addEventListener('input', () => {
+  THRESHOLD = slider.value;
+  document.getElementById('thresholdVal').textContent = THRESHOLD + '%';
+  localStorage.setItem('threshold', THRESHOLD);
+});
+
+// Chart tabs
+document.querySelectorAll('.chart-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadChart(parseInt(btn.dataset.range));
+  });
+});
+
+// Settings sheet
+const sheet = document.getElementById('sheet');
+const backdrop = document.getElementById('backdrop');
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  sheet.classList.add('open');
+  backdrop.classList.add('open');
+});
+backdrop.addEventListener('click', () => {
+  sheet.classList.remove('open');
+  backdrop.classList.remove('open');
+});
+
+// Dark mode toggle
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('darkToggle').className = `toggle ${isDark ? 'on' : ''}`;
+  if (chart) { chart.destroy(); chart = null; loadChart(24); }
+}
+document.getElementById('darkToggle').addEventListener('click', () => {
+  isDark = !isDark;
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  applyTheme();
+});
+
+// Auto-refresh toggle
+document.getElementById('autoRefreshToggle').addEventListener('click', () => {
+  AUTO_REFRESH = !AUTO_REFRESH;
+  localStorage.setItem('auto_refresh', AUTO_REFRESH);
+  document.getElementById('autoRefreshToggle').className = `toggle ${AUTO_REFRESH ? 'on' : ''}`;
+  startAutoRefresh();
+  showToast(AUTO_REFRESH ? '自動更新已開啟' : '自動更新已關閉');
+});
+
+// Edit API URL — inline input (prompt() blocked in artifacts)
+const apiInput = document.getElementById('apiUrlInput');
+apiInput.value = API_URL;
+document.getElementById('apiUrlDisplay').textContent = API_URL || '展示模式（未設定）';
+document.getElementById('saveApiBtn').addEventListener('click', () => {
+  API_URL = apiInput.value.trim().replace(/\/$/, '');
+  DEMO_MODE = !API_URL;
+  localStorage.setItem('api_url', API_URL);
+  document.getElementById('apiUrlDisplay').textContent = API_URL || '展示模式（未設定）';
+  document.getElementById('demoBanner').hidden = !DEMO_MODE;
+  showToast(API_URL ? '✅ 已儲存 API 網址！' : '已切換為展示模式');
+  refresh();
+});
+
+// PWA install prompt
+let deferredInstallPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installRow').hidden = false;
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === 'accepted') showToast('✅ 已加入主畫面！');
+  deferredInstallPrompt = null;
+  document.getElementById('installRow').hidden = true;
+});
+
+// ════════════════════════════════════════════
+// 初始化
+// ════════════════════════════════════════════
+applyTheme();
+document.getElementById('autoRefreshToggle').className = `toggle ${AUTO_REFRESH ? 'on' : ''}`;
+document.getElementById('demoBanner').hidden = !DEMO_MODE;
+
+(async () => {
+  await refresh();
+  await loadChart(24);
+  await loadHistory();
+  startAutoRefresh();
+})();
+</script>
